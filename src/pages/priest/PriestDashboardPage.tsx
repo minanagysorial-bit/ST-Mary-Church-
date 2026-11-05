@@ -75,7 +75,7 @@ export const PriestDashboardPage: React.FC = () => {
   const fetchPriestDashboardData = async () => {
     try {
       const [l, c, p, s, srvs, msg, f, att, profs, settings] = await Promise.all([
-        api.getLiturgies(),
+        api.getLiturgies(true),
         api.getMembershipComments().catch(() => []),
         api.getPrayerRequests().catch(() => []),
         api.getSermons().catch(() => []),

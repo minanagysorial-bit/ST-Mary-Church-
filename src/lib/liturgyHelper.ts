@@ -115,7 +115,7 @@ export interface ParsedLiturgyInfo {
 export const parseLiturgyNotes = (notes: string | null | undefined): ParsedLiturgyInfo => {
   if (!notes) {
     return {
-      priests: ['آباء الكنيسة'],
+      priests: [],
       hasSermon: false,
       sermonSpeaker: '',
       sermonTopic: '',
@@ -197,9 +197,7 @@ export const parseLiturgyNotes = (notes: string | null | undefined): ParsedLitur
     }
   }
 
-  if (priests.length === 0) {
-    priests.push('آباء الكنيسة');
-  }
+
 
   let cleanExtra = notes;
   if (sermonMatch) cleanExtra = cleanExtra.replace(sermonMatch[0], '');

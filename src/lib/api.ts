@@ -585,7 +585,10 @@ export const api = {
   },
 
   // ── Liturgies ────────────────────────────────────────────
-  getLiturgies: async (): Promise<Liturgy[]> => {
+  getLiturgies: async (forceRefresh: boolean = false): Promise<Liturgy[]> => {
+    if (forceRefresh) {
+      fastCache.invalidate('liturgies');
+    }
     return fastCache.getOrFetch('liturgies', async () => {
       const { data, error } = await supabase
         .from('liturgies')
@@ -593,7 +596,7 @@ export const api = {
         .order('created_at', { ascending: true });
       if (error) throw error;
       return data as Liturgy[];
-    }, 60_000);
+    }, forceRefresh ? 0 : 10_000);
   },
 
   createLiturgy: async (liturgy: LiturgyInsert): Promise<Liturgy> => {

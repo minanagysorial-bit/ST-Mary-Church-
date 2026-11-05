@@ -86,7 +86,7 @@ export const AdminDataProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     if (!profile) return;
     if (['priest', 'super_admin', 'admin'].includes(profile.role)) {
       try {
-        const data = await api.getLiturgies();
+        const data = await api.getLiturgies(true);
         setLiturgies(data);
       } catch (err) {
         console.error('Error fetching liturgies in context:', err);

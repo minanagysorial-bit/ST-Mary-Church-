@@ -132,6 +132,62 @@ export const ServicesAssignmentPage: React.FC = () => {
   const [distNewFamilyName, setDistNewFamilyName] = useState<string>('');
   const [savingDistribution, setSavingDistribution] = useState(false);
 
+  // Direct Add Family Modal State
+  const [showAddFamilyDirectModal, setShowAddFamilyDirectModal] = useState(false);
+  const [directFamilyName, setDirectFamilyName] = useState('');
+  const [directFamilyService, setDirectFamilyService] = useState('');
+  const [directFamilyServantId, setDirectFamilyServantId] = useState('');
+  const [directFamilyAddress, setDirectFamilyAddress] = useState('كنيسة السيدة العذراء بمحرم بك');
+  const [directFamilyPhone, setDirectFamilyPhone] = useState('');
+  const [directFamilyNotes, setDirectFamilyNotes] = useState('');
+  const [savingDirectFamily, setSavingDirectFamily] = useState(false);
+
+  const handleCreateDirectFamily = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!directFamilyName.trim()) {
+      toast.error('يرجى كتابة اسم أسرة المخدومين');
+      return;
+    }
+    const serviceCategory = directFamilyService || allServices[0]?.category || 'ابتدائي بنين';
+
+    setSavingDirectFamily(true);
+    try {
+      const newFam = await api.createFamily({
+        head_name: directFamilyName.trim(),
+        phone: directFamilyPhone.trim() || '',
+        address: directFamilyAddress.trim() || 'كنيسة السيدة العذراء بمحرم بك',
+        area: serviceCategory,
+        stage: serviceCategory,
+        family_type: 'sunday_school',
+        assigned_servant_id: directFamilyServantId || null,
+        members_count: 0,
+        service_area_id: null,
+        last_visit_date: null,
+        notes: directFamilyNotes.trim() || `أسرة تابعة لخدمة ${serviceCategory}`
+      });
+
+      if (directFamilyServantId) {
+        try {
+          await api.assignServantToFamily(newFam.id, directFamilyServantId);
+        } catch (e) {
+          console.warn('assignServantToFamily error:', e);
+        }
+      }
+
+      toast.success(`تم إنشاء أسرة "${directFamilyName}" بنجاح ضمن خدمة "${serviceCategory}" ✨`);
+      setShowAddFamilyDirectModal(false);
+      setDirectFamilyName('');
+      setDirectFamilyNotes('');
+      setDirectFamilyPhone('');
+      setDirectFamilyServantId('');
+      await loadData();
+    } catch (err: any) {
+      toast.error('حدث خطأ أثناء إنشاء الأسرة: ' + err.message);
+    } finally {
+      setSavingDirectFamily(false);
+    }
+  };
+
   const loadData = async () => {
     try {
       setLoading(true);

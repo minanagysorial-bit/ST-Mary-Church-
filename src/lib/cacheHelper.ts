@@ -29,17 +29,6 @@ class FastCache {
         // Fresh hit: 0ms instant return
         return existing.data;
       }
-
-      // Stale hit: return immediately, revalidate in background
-      fetcher()
-        .then((fresh) => {
-          this.set(key, fresh, ttlMs);
-        })
-        .catch((err) => {
-          console.warn(`[Cache] Background revalidation failed for ${key}:`, err);
-        });
-
-      return existing.data;
     }
 
     // Cache miss: execute fetcher

@@ -43,7 +43,7 @@ export const DashboardSidebar: React.FC<SidebarProps> = ({
           { label: 'نظرة عامة', path: '/admin', icon: 'dashboard' },
           { label: 'إرسال رسائل واتساب 💬', path: '/admin/whatsapp', icon: 'chat', permission: PERMISSIONS.CAN_SEND_WHATSAPP_BROADCAST },
           { label: 'إعدادات وصلاحيات المستخدمين', path: '/admin/permissions', icon: 'admin_panel_settings', permission: PERMISSIONS.MANAGE_PERMISSIONS },
-          { label: 'تعيين كهنة وأمناء الخدمات', path: '/admin/services', icon: 'shield_person', permission: PERMISSIONS.MANAGE_PERMISSIONS },
+          { label: 'الخدمات وتسكين واستيراد الخدام 👥📊', path: '/admin/services', icon: 'diversity_3', permission: PERMISSIONS.MANAGE_PERMISSIONS },
           { label: 'إدارة الأعضاء والخدام', path: '/admin/members', icon: 'badge', permission: PERMISSIONS.MANAGE_MEMBERS },
           { label: 'حضور ونقاط الخدام ⭐', path: '/service-leader/servants-points', icon: 'military_tech' },
           { label: 'المعرض ومتجر الكوبونات 🎁', path: '/servant/expo', icon: 'shopping_bag' },
@@ -68,8 +68,8 @@ export const DashboardSidebar: React.FC<SidebarProps> = ({
         return [
           { label: 'نظرة عامة', path: '/admin', icon: 'dashboard' },
           { label: 'إرسال رسائل واتساب 💬', path: '/admin/whatsapp', icon: 'chat', permission: PERMISSIONS.CAN_SEND_WHATSAPP_BROADCAST },
+          { label: 'الخدمات وتسكين واستيراد الخدام 👥📊', path: '/admin/services', icon: 'diversity_3' },
           { label: 'إعدادات وصلاحيات المستخدمين', path: '/admin/permissions', icon: 'admin_panel_settings', permission: PERMISSIONS.MANAGE_PERMISSIONS },
-          { label: 'تعيين كهنة وأمناء الخدمات', path: '/admin/services', icon: 'shield_person', permission: PERMISSIONS.MANAGE_PERMISSIONS },
           { label: 'إدارة الأعضاء والخدام', path: '/admin/members', icon: 'badge', permission: PERMISSIONS.MANAGE_MEMBERS },
           { label: 'حضور ونقاط الخدام ⭐', path: '/service-leader/servants-points', icon: 'military_tech' },
           { label: 'المعرض ومتجر الكوبونات 🎁', path: '/servant/expo', icon: 'shopping_bag' },

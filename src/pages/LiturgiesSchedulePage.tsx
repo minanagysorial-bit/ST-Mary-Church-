@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { api, Liturgy } from '../lib/api';
+import { supabase } from '../lib/supabase';
 import {
   Calendar,
   Clock,
@@ -461,11 +462,11 @@ export const LiturgiesSchedulePage: React.FC = () => {
     setActiveWeekIndex(initialWeekIndex);
   }, [initialWeekIndex]);
 
-  const fetchLiturgies = async () => {
+  const fetchLiturgies = async (force: boolean = true) => {
     setLoading(true);
     setError(null);
     try {
-      const data = await api.getLiturgies();
+      const data = await api.getLiturgies(force);
       setLiturgies(data);
     } catch (err: any) {
       console.error(err);
@@ -476,7 +477,19 @@ export const LiturgiesSchedulePage: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchLiturgies();
+    fetchLiturgies(true);
+
+    // Real-time synchronization: immediately reflects admin modifications
+    const channel = supabase
+      .channel('public:liturgies')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'liturgies' }, () => {
+        api.getLiturgies(true).then(data => setLiturgies(data)).catch(console.error);
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const formatArabicTime = (time: string) => {
@@ -488,17 +501,29 @@ export const LiturgiesSchedulePage: React.FC = () => {
     return `${displayHours}:${minutesStr} ${suffix}`;
   };
 
-  // Grouped by Day of Week with Arabic Day Name Normalization
-  const groupedLiturgies = useMemo(() => {
-    const groups: Record<string, Liturgy[]> = {};
-    CANONICAL_DAYS_OF_WEEK.forEach(d => {
-      const normD = normalizeArabicDayName(d);
-      groups[normD] = liturgies
-        .filter(l => normalizeArabicDayName(l.liturgy_day) === normD)
-        .sort((a, b) => a.start_time.localeCompare(b.start_time));
-    });
-    return groups;
-  }, [liturgies]);
+  const currentWeek = currentMonthWeeks[activeWeekIndex] || currentMonthWeeks[0];
+
+  // Accurately filter liturgies for a given calendar day (supports specific dates and week scopes)
+  const getDayLiturgies = useCallback((dayItem: { matchedDayName: string; dateStr: string }) => {
+    const normDayName = normalizeArabicDayName(dayItem.matchedDayName);
+    return liturgies.filter(l => {
+      const lNormDay = normalizeArabicDayName(l.liturgy_day);
+      const parsed = parseLiturgyNotes(l.notes);
+
+      // If specific date is set on liturgy, match against dateStr
+      if (parsed.specificDate) {
+        return parsed.specificDate === dayItem.dateStr;
+      }
+
+      // Check weekday match
+      if (lNormDay !== normDayName) return false;
+
+      // Check week scope
+      if (parsed.weekScope === 'all') return true;
+      if (parsed.weekScope === `week_${currentWeek?.weekIndex}`) return true;
+      return false;
+    }).sort((a, b) => a.start_time.localeCompare(b.start_time));
+  }, [liturgies, currentWeek?.weekIndex]);
 
   // Group services by day in exact chronological order from morning to night
   const groupedServicesByDay = useMemo(() => {
@@ -547,8 +572,6 @@ export const LiturgiesSchedulePage: React.FC = () => {
       default: return <Users className="w-5 h-5" />;
     }
   };
-
-  const currentWeek = currentMonthWeeks[activeWeekIndex] || currentMonthWeeks[0];
 
   return (
     <div className="min-h-screen bg-[#fcfbf9] py-10 px-4 sm:px-6 lg:px-8 font-cairo text-right" dir="rtl">
@@ -685,7 +708,7 @@ export const LiturgiesSchedulePage: React.FC = () => {
               <div className="bg-white rounded-3xl p-12 border border-rose-200 text-center space-y-4 max-w-lg mx-auto">
                 <p className="text-xs font-bold text-rose-600">{error}</p>
                 <button
-                  onClick={fetchLiturgies}
+                  onClick={() => fetchLiturgies(true)}
                   className="bg-[#002366] text-white hover:text-[#fed65b] font-bold text-xs py-2.5 px-6 rounded-xl transition-all"
                 >
                   إعادة المحاولة
@@ -694,14 +717,7 @@ export const LiturgiesSchedulePage: React.FC = () => {
             ) : (
               <div className="space-y-4 animate-fadeIn">
                 {currentWeek?.days.map(dayItem => {
-                  const normDayName = normalizeArabicDayName(dayItem.matchedDayName);
-                  const dayLiturgies = (groupedLiturgies[normDayName] || []).filter(l => {
-                    const parsed = parseLiturgyNotes(l.notes);
-                    if (parsed.weekScope === 'all') return true;
-                    if (parsed.weekScope === `week_${currentWeek?.weekIndex}`) return true;
-                    if (parsed.specificDate && parsed.specificDate === dayItem.dateStr) return true;
-                    return false;
-                  });
+                  const dayLiturgies = getDayLiturgies(dayItem);
 
                   return (
                     <div
@@ -769,26 +785,28 @@ export const LiturgiesSchedulePage: React.FC = () => {
                                     </div>
 
                                     {/* Priest Names Badge */}
-                                    <div className="bg-white border border-amber-200/80 p-2.5 rounded-xl flex items-start gap-2 shadow-2xs">
-                                      <div className="w-6 h-6 rounded-full bg-[#002366] text-[#fed65b] flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">
-                                        <User className="w-3.5 h-3.5" />
-                                      </div>
-                                      <div className="flex flex-col gap-1">
-                                        <span className="text-[10px] text-slate-400 font-bold">
-                                          {parsed.priests.length > 1 ? 'الكهنة المصلون:' : 'الكاهن المصلي:'}
-                                        </span>
-                                        <div className="flex flex-wrap gap-1.5">
-                                          {parsed.priests.map((p, idx) => (
-                                            <span
-                                              key={idx}
-                                              className="bg-amber-50 text-[#00174a] border border-amber-200 px-2 py-0.5 rounded-md font-tajawal text-xs font-extrabold"
-                                            >
-                                              {p}
-                                            </span>
-                                          ))}
+                                    {parsed.priests && parsed.priests.length > 0 && (
+                                      <div className="bg-white border border-amber-200/80 p-2.5 rounded-xl flex items-start gap-2 shadow-2xs">
+                                        <div className="w-6 h-6 rounded-full bg-[#002366] text-[#fed65b] flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">
+                                          <User className="w-3.5 h-3.5" />
+                                        </div>
+                                        <div className="flex flex-col gap-1">
+                                          <span className="text-[10px] text-slate-400 font-bold">
+                                            {parsed.priests.length > 1 ? 'الكهنة المصلون:' : 'الكاهن المصلي:'}
+                                          </span>
+                                          <div className="flex flex-wrap gap-1.5">
+                                            {parsed.priests.map((p, idx) => (
+                                              <span
+                                                key={idx}
+                                                className="bg-amber-50 text-[#00174a] border border-amber-200 px-2 py-0.5 rounded-md font-tajawal text-xs font-extrabold"
+                                              >
+                                                {p}
+                                              </span>
+                                            ))}
+                                          </div>
                                         </div>
                                       </div>
-                                    </div>
+                                    )}
 
                                     {/* 🎤 Optional Sermon Preacher Chip */}
                                     {parsed.hasSermon && (

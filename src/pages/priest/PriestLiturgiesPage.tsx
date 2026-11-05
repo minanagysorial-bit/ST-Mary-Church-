@@ -157,7 +157,7 @@ export const PriestLiturgiesPage: React.FC = () => {
   const [customAltarName, setCustomAltarName] = useState('');
   
   // Multi-priest selection with strict click-order preservation
-  const [selectedPriests, setSelectedPriests] = useState<string[]>(['ابونا مرقس ميلاد']);
+  const [selectedPriests, setSelectedPriests] = useState<string[]>([]);
   const [customPriestName, setCustomPriestName] = useState('');
 
   // 🎤 SERMON (العظة)
@@ -192,7 +192,7 @@ export const PriestLiturgiesPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await api.getLiturgies();
+      const data = await api.getLiturgies(true);
       setLiturgies(data);
     } catch (err: any) {
       setError(err.message || 'حدث خطأ في تحميل جدول القداسات.');
@@ -217,7 +217,6 @@ export const PriestLiturgiesPage: React.FC = () => {
   // Toggle priest preserving the exact click order
   const togglePriest = (name: string) => {
     if (selectedPriests.includes(name)) {
-      if (selectedPriests.length === 1 && !customPriestName.trim()) return;
       setSelectedPriests(prev => prev.filter(p => p !== name));
     } else {
       // Append strictly at the end of the clicked order
@@ -241,7 +240,7 @@ export const PriestLiturgiesPage: React.FC = () => {
     setIsCustomAltar(false);
     setCustomChurchName('');
     setCustomAltarName('');
-    setSelectedPriests(['ابونا مرقس ميلاد']);
+    setSelectedPriests([]);
     setCustomPriestName('');
     
     setHasSermon(false);
@@ -294,7 +293,7 @@ export const PriestLiturgiesPage: React.FC = () => {
     const customInList = parsed.priests.filter(p => !PRIEST_NAMES_LIST.includes(p));
 
     // Preserve the exact sequence parsed from the notes
-    setSelectedPriests(knownInList.length > 0 ? knownInList : ['ابونا مرقس ميلاد']);
+    setSelectedPriests(knownInList);
     setCustomPriestName(customInList.join('، '));
 
     if (parsed.hasSermon) {
@@ -351,13 +350,11 @@ export const PriestLiturgiesPage: React.FC = () => {
       return;
     }
 
-    if (allPriests.length === 0) {
-      setError('يرجى اختيار كاهن واحد على الأقل للمشاركة في الخدمة.');
-      return;
+    const parts: string[] = [];
+    if (allPriests.length > 0) {
+      const priestPrefix = allPriests.length > 1 ? 'الكهنة المصلون' : 'الكاهن المصلي';
+      parts.push(`${priestPrefix}: ${allPriests.join(' • ')}`);
     }
-
-    const priestPrefix = allPriests.length > 1 ? 'الكهنة المصلون' : 'الكاهن المصلي';
-    const parts: string[] = [`${priestPrefix}: ${allPriests.join(' • ')}`];
 
     // Append Special Occasion / Feast
     if (isSpecialOccasion && occasionTitle.trim()) {
@@ -440,8 +437,11 @@ export const PriestLiturgiesPage: React.FC = () => {
   // Convert non-fixed liturgy to fixed routine across the whole month
   const handleConvertToFixed = async (l: Liturgy) => {
     const parsed = parseLiturgyNotes(l.notes);
-    const priestPrefix = parsed.priests.length > 1 ? 'الكهنة المصلون' : 'الكاهن المصلي';
-    const parts: string[] = [`${priestPrefix}: ${parsed.priests.join(' • ')}`];
+    const parts: string[] = [];
+    if (parsed.priests.length > 0) {
+      const priestPrefix = parsed.priests.length > 1 ? 'الكهنة المصلون' : 'الكاهن المصلي';
+      parts.push(`${priestPrefix}: ${parsed.priests.join(' • ')}`);
+    }
 
     if (parsed.isSpecialOccasion && parsed.occasionTitle) {
       parts.push(`مناسبة: ${parsed.occasionTitle}`);
@@ -960,19 +960,23 @@ export const PriestLiturgiesPage: React.FC = () => {
                                   <td className="p-3.5 border-l border-slate-100 align-top">
                                     <div className="space-y-2">
                                       {/* Ordered Priests Chips */}
-                                      <div className="flex flex-wrap gap-1">
-                                        {parsed.priests.map((pName, pIdx) => (
-                                          <span
-                                            key={pIdx}
-                                            className="bg-amber-50 text-amber-950 border border-amber-200/90 px-2 py-0.5 rounded-lg text-[11px] font-bold flex items-center gap-1"
-                                          >
-                                            <span className="w-4 h-4 rounded-full bg-[#002366] text-[#fed65b] text-[9px] flex items-center justify-center font-black">
-                                              {pIdx + 1}
+                                      {parsed.priests.length > 0 ? (
+                                        <div className="flex flex-wrap gap-1">
+                                          {parsed.priests.map((pName, pIdx) => (
+                                            <span
+                                              key={pIdx}
+                                              className="bg-amber-50 text-amber-950 border border-amber-200/90 px-2 py-0.5 rounded-lg text-[11px] font-bold flex items-center gap-1"
+                                            >
+                                              <span className="w-4 h-4 rounded-full bg-[#002366] text-[#fed65b] text-[9px] flex items-center justify-center font-black">
+                                                {pIdx + 1}
+                                              </span>
+                                              <span>{pName}</span>
                                             </span>
-                                            <span>{pName}</span>
-                                          </span>
-                                        ))}
-                                      </div>
+                                          ))}
+                                        </div>
+                                      ) : (
+                                        <span className="text-slate-400 text-xs italic">لم يُحدّد كاهن بعد</span>
+                                      )}
 
                                       {/* Sermon Chip */}
                                       {parsed.hasSermon && (
@@ -1137,22 +1141,27 @@ export const PriestLiturgiesPage: React.FC = () => {
                               </div>
 
                               {/* Priests (المصلون) in strict click order */}
-                              <div className="space-y-1">
-                                <span className="text-[10px] text-slate-400 font-bold block">الآباء الكهنة المصلون:</span>
-                                <div className="flex flex-wrap gap-1.5">
-                                  {parsed.priests.map((p, pIdx) => (
-                                    <span
-                                      key={pIdx}
-                                      className="bg-amber-50 text-amber-950 border border-amber-200 px-2 py-0.5 rounded-lg text-xs font-bold flex items-center gap-1"
-                                    >
-                                      <span className="w-4 h-4 rounded-full bg-[#002366] text-[#fed65b] text-[9px] flex items-center justify-center font-black">
-                                        {pIdx + 1}
-                                      </span>
-                                      <span>{p}</span>
-                                    </span>
-                                  ))}
-                                </div>
-                              </div>
+                              {/* Priests List */}
+                              {parsed.priests.length > 0 ? (
+                                <div className="space-y-1">
+                                 <span className="text-[10px] text-slate-400 font-bold block">الآباء الكهنة المصلون:</span>
+                                 <div className="flex flex-wrap gap-1.5">
+                                   {parsed.priests.map((p, pIdx) => (
+                                     <span
+                                       key={pIdx}
+                                       className="bg-amber-50 text-amber-950 border border-amber-200 px-2 py-0.5 rounded-lg text-xs font-bold flex items-center gap-1"
+                                     >
+                                       <span className="w-4 h-4 rounded-full bg-[#002366] text-[#fed65b] text-[9px] flex items-center justify-center font-black">
+                                         {pIdx + 1}
+                                       </span>
+                                       <span>{p}</span>
+                                     </span>
+                                   ))}
+                                 </div>
+                               </div>
+                              ) : (
+                                <span className="text-slate-400 text-xs italic block">لم يُحدّد كاهن بعد</span>
+                              )}
 
                               {/* 🎤 SERMON CHIP */}
                               {parsed.hasSermon && (
