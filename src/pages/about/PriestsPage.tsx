@@ -181,7 +181,27 @@ export const PriestsPage: React.FC = () => {
     try {
       const data = await api.getPriests();
       if (data && data.length > 0) {
-        setPriests(data);
+        // Deduplicate accidental double-prefixed or duplicate priest rows (e.g., 'أبونا ابونا مرقس ميلاد' alongside 'القمص مرقس ميلاد')
+        const normalizeCore = (n: string) =>
+          n.replace(/^(?:أبونا|ابونا|القمص|القس)\s+/g, '')
+           .replace(/^(?:أبونا|ابونا|القمص|القس)\s+/g, '')
+           .replace(/[أإآ]/g, 'ا')
+           .replace(/ى/g, 'ي')
+           .trim();
+        const seen = new Set<string>();
+        const cleaned = data.filter(p => {
+          if (p.name.includes('أبونا ابونا') || p.name.includes('ابونا ابونا')) {
+            const core = normalizeCore(p.name);
+            if (data.some(other => other.id !== p.id && normalizeCore(other.name) === core)) {
+              return false;
+            }
+          }
+          const core = normalizeCore(p.name);
+          if (seen.has(core)) return false;
+          seen.add(core);
+          return true;
+        });
+        setPriests(cleaned);
       } else {
         setPriests(defaultPriests);
       }
@@ -257,7 +277,7 @@ export const PriestsPage: React.FC = () => {
             الآباء كهنة الكنيسة الأجلاء
             <span className="block text-[#fed65b] text-xl sm:text-2xl mt-3 font-bold">بمحرم بك - الإسكندرية</span>
           </h1>
-          <p className="text-slate-350 max-w-xl mx-auto text-xs sm:text-sm leading-relaxed">
+          <p className="text-slate-300 max-w-xl mx-auto text-xs sm:text-sm leading-relaxed">
             "أَطِيعُوا مُرْشِدِيكُمْ وَاخْضَعُوا، لأَنَّهُمْ يَسْهَرُونَ لأَجْلِ نُفُوسِكُمْ." سيرة عطرة للآباء الرعاة الأجلاء الذين خدموا رعية المسيح بكل أمانة.
           </p>
         </div>
@@ -270,25 +290,25 @@ export const PriestsPage: React.FC = () => {
         <div className="flex flex-wrap items-center justify-center gap-2 bg-white/60 p-2.5 rounded-2xl border border-slate-200/80 max-w-md mx-auto shadow-sm">
           <button
             onClick={() => setFilter('all')}
-            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${filter === 'all' ? 'bg-[#002366] text-white shadow' : 'text-slate-650 hover:bg-slate-100'}`}
+            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${filter === 'all' ? 'bg-[#002366] text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}
           >
             الكل ({priests.length})
           </button>
           <button
             onClick={() => setFilter('active')}
-            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${filter === 'active' ? 'bg-emerald-650 text-white shadow' : 'text-slate-650 hover:bg-slate-100'}`}
+            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${filter === 'active' ? 'bg-emerald-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}
           >
             الحاليون ({priests.filter(p => p.status === 'active').length})
           </button>
           <button
             onClick={() => setFilter('reposed')}
-            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${filter === 'reposed' ? 'bg-slate-600 text-white shadow' : 'text-slate-650 hover:bg-slate-100'}`}
+            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${filter === 'reposed' ? 'bg-slate-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}
           >
             الراحلون ({priests.filter(p => p.status === 'reposed').length})
           </button>
           <button
             onClick={() => setFilter('martyr')}
-            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${filter === 'martyr' ? 'bg-rose-650 text-white shadow' : 'text-slate-650 hover:bg-slate-100'}`}
+            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${filter === 'martyr' ? 'bg-rose-600 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}
           >
             الشهداء ({priests.filter(p => p.status === 'martyr').length})
           </button>
@@ -370,7 +390,7 @@ export const PriestsPage: React.FC = () => {
 
                 <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-400">
                   <span>كنيسة العذراء بمحرم بك</span>
-                  <Cross className="w-4 h-4 text-slate-350" />
+                  <Cross className="w-4 h-4 text-slate-300" />
                 </div>
               </div>
             );

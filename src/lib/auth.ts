@@ -185,7 +185,7 @@ export async function adminCreateUser(
       await supabase
         .from('priests')
         .insert({
-          name: cleanName.startsWith('القمص') || cleanName.startsWith('القس') || cleanName.startsWith('أبونا') 
+          name: /^(أبونا|ابونا|القمص|القس)\s/.test(cleanName)
             ? cleanName 
             : `أبونا ${cleanName}`,
           title: 'كاهن بكنيسة السيدة العذراء بمحرم بك',

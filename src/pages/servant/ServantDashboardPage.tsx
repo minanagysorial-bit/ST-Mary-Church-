@@ -97,20 +97,37 @@ export const ServantDashboardPage: React.FC = () => {
       toast.error('يرجى كتابة الاسم ورقم الهاتف للمخدوم.');
       return;
     }
+    const targetFamilyId = servantScope?.primaryFamily?.id || families[0]?.id;
+    if (!targetFamilyId) {
+      toast.error('لا توجد أسرة مسندة لحسابك لإضافة المخدوم إليها.');
+      return;
+    }
     setSavingStudent(true);
     try {
-      const ageNum = parseInt(studentAge) || 0;
-      const newStudent = await api.createMember({
+      const ageNum = parseInt(studentAge) || null;
+      const createdFm = await api.createFamilyMember({
+        family_id: targetFamilyId,
         full_name: studentName.trim(),
         phone: studentPhone.trim(),
-        email: null,
-        service: studentStage,
-        education: studentAge ? `${studentAge} سنة` : null,
-        status: 'نشط',
-        address: ''
+        phone_2: null,
+        age: ageNum,
+        sunday_school_stage: studentStage,
+        address: servantScope?.primaryFamily?.address || families[0]?.address || null,
+        birth_date: null,
+        notes: null
       });
-      setStudents(prev => [newStudent, ...prev]);
-      toast.success('تمت إضافة المخدوم بنجاح!');
+      setAllFamilyMembers(prev => [createdFm, ...prev]);
+      setStudents(prev => [
+        {
+          id: createdFm.id,
+          full_name: createdFm.full_name,
+          phone: createdFm.phone || '',
+          service: studentStage,
+          status: 'نشط'
+        } as unknown as Member,
+        ...prev
+      ]);
+      toast.success('تمت إضافة المخدوم لأسرتك بنجاح!');
       setShowAddStudentModal(false);
       setStudentName('');
       setStudentPhone('');
@@ -127,7 +144,8 @@ export const ServantDashboardPage: React.FC = () => {
     if (!window.confirm(`هل أنت متأكد من إزالة المخدوم (${name})؟`)) return;
     setDeletingId(id);
     try {
-      await api.deleteMember(id);
+      await api.deleteFamilyMember(id);
+      setAllFamilyMembers(prev => prev.filter(m => m.id !== id));
       setStudents(prev => prev.filter(s => s.id !== id));
       toast.success('تمت إزالة المخدوم بنجاح');
     } catch (err: any) {
@@ -593,7 +611,7 @@ export const ServantDashboardPage: React.FC = () => {
               </h2>
               <button 
                 onClick={() => setShowAddStudentModal(false)}
-                className="text-slate-350 hover:text-white p-1 rounded-full transition-colors hover:bg-white/10"
+                className="text-slate-300 hover:text-white p-1 rounded-full transition-colors hover:bg-white/10"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -663,7 +681,7 @@ export const ServantDashboardPage: React.FC = () => {
                 <button 
                   type="button" 
                   onClick={() => setShowAddStudentModal(false)}
-                  className="bg-white border border-slate-200 text-slate-650 font-bold px-4 py-2.5 rounded-xl hover:bg-slate-50 text-xs"
+                  className="bg-white border border-slate-200 text-slate-600 font-bold px-4 py-2.5 rounded-xl hover:bg-slate-50 text-xs"
                 >
                   <span>إلغاء</span>
                 </button>

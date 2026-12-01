@@ -14,7 +14,9 @@ import {
   FolderOpen,
   ListVideo,
   ChevronLeft,
-  ChevronDown
+  ChevronDown,
+  Church,
+  BookOpen
 } from 'lucide-react';
 import { Sermon, api } from '../lib/api';
 import {
@@ -110,7 +112,8 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
     setIsSyncing(true);
     try {
       const res = await fetch(`/api/sync-sermons${forceRefresh ? '?refresh=true' : ''}`);
-      if (res.ok) {
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
         const syncData = await res.json();
         if (syncData.sermons && syncData.sermons.length > 0) {
           const ytVideos: Sermon[] = syncData.sermons.map((s: any) => {
@@ -372,7 +375,7 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
 
         {/* Filter Category Chips (When on Videos tab) */}
         {activeTab === 'videos' && (
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
+          <div className="flex flex-wrap items-center gap-2 pb-2">
             <span className="text-xs font-bold text-slate-500 shrink-0 flex items-center gap-1 pl-2">
               <Filter className="w-3.5 h-3.5 text-[#d4af37]" />
               <span>التصنيف:</span>
@@ -423,7 +426,10 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
                         <div className="w-12 h-12 rounded-2xl bg-[#00174a] text-[#fed65b] flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
-                          <span className="material-symbols-outlined text-2xl">{section.icon}</span>
+                          {section.icon === 'person' && <User className="w-6 h-6" />}
+                          {section.icon === 'church' && <Church className="w-6 h-6" />}
+                          {section.icon === 'menu_book' && <BookOpen className="w-6 h-6" />}
+                          {section.icon === 'stars' && <Sparkles className="w-6 h-6" />}
                         </div>
                         <span className="bg-[#002366]/10 text-[#002366] text-xs font-extrabold px-3 py-1 rounded-full border border-[#002366]/20">
                           {sectionVideos.length} فيديو

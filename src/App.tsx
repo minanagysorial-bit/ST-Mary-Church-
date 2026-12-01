@@ -159,8 +159,12 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, allowedRoles,
   if (requiredPermission && !hasPermission(requiredPermission)) {
     const userRole = profile.role;
     switch (userRole) {
+      case 'admin':
+        return <Navigate to="/admin" replace />;
       case 'priest':
         return <Navigate to="/priest" replace />;
+      case 'service_leader':
+        return <Navigate to="/service-leader" replace />;
       case 'board':
         return <Navigate to="/board" replace />;
       case 'servant':
@@ -200,6 +204,7 @@ const AppLayout: React.FC = () => {
   const isDashboard =
     (location.pathname.startsWith('/admin') ||
      location.pathname.startsWith('/priest') ||
+     location.pathname.startsWith('/service-leader') ||
      location.pathname.startsWith('/servant') ||
      location.pathname.startsWith('/board') ||
      location.pathname.startsWith('/membership')) &&
@@ -250,7 +255,7 @@ const AppLayout: React.FC = () => {
             <Route path="/admin/members" element={<ProtectedRoute allowedRoles={['super_admin', 'admin']} requiredPermission={PERMISSIONS.MANAGE_MEMBERS}><MembersManagementPage /></ProtectedRoute>} />
             <Route path="/admin/content" element={<ProtectedRoute allowedRoles={['super_admin', 'admin']} requiredPermission={PERMISSIONS.MANAGE_CONTENT}><ContentManagementPage /></ProtectedRoute>} />
             <Route path="/admin/permissions" element={<ProtectedRoute allowedRoles={['super_admin', 'admin']} requiredPermission={PERMISSIONS.MANAGE_PERMISSIONS}><PermissionsPage /></ProtectedRoute>} />
-            <Route path="/admin/services" element={<ProtectedRoute allowedRoles={['super_admin', 'admin']} requiredPermission={PERMISSIONS.MANAGE_PERMISSIONS}><ServicesAssignmentPage /></ProtectedRoute>} />
+            <Route path="/admin/services" element={<ProtectedRoute allowedRoles={['super_admin', 'admin']}><ServicesAssignmentPage /></ProtectedRoute>} />
             <Route path="/admin/verses" element={<ProtectedRoute allowedRoles={['super_admin', 'admin']} requiredPermission={PERMISSIONS.MANAGE_VERSES}><VersesManagementPage /></ProtectedRoute>} />
             <Route path="/admin/albums" element={<ProtectedRoute allowedRoles={['super_admin', 'admin']}><AlbumsManagementPage /></ProtectedRoute>} />
             <Route path="/admin/priests" element={<ProtectedRoute allowedRoles={['super_admin', 'admin']}><PriestsManagementPage /></ProtectedRoute>} />
@@ -311,6 +316,7 @@ const AppLayout: React.FC = () => {
             {/* Kahoot Quizzes */}
             <Route path="/quiz" element={<QuizListPage />} />
             <Route path="/quiz/host/:id" element={<QuizHostPage />} />
+            <Route path="/quiz/play" element={<QuizPlayerPage />} />
             <Route path="/quiz/play/:id" element={<QuizPlayerPage />} />
 
             {/* Fallback */}

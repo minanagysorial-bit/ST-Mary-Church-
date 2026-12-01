@@ -64,7 +64,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenPrayerMo
       return {
         label: 'الافتقاد',
         icon: MapPin,
-        to: '/priest/visitation'
+        to: '/priest/member-visitation'
       };
     }
     return {

@@ -94,8 +94,12 @@ export const VisitationPage: React.FC = () => {
 
       // Deduplicate members
       const uniqueMembers = Array.from(new Map(allFamilyMembers.map(m => [m.id, m])).values());
+      const allowedMemberIds = new Set(uniqueMembers.map(m => m.id));
+      const scopedLogs = profile?.role === 'servant'
+        ? logsData.filter(l => allowedMemberIds.has(l.member_id))
+        : logsData;
 
-      setLogs(logsData);
+      setLogs(scopedLogs);
       setMembers(uniqueMembers);
     } catch (err: any) {
       console.error('Error fetching visitation data:', err);

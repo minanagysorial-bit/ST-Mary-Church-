@@ -189,6 +189,41 @@ const compressImage = (file: File): Promise<string> => {
     ]);
   };
 
+  if (!profile) {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center px-4 py-12 font-cairo" dir="rtl">
+        <div className="max-w-lg w-full bg-white rounded-3xl p-8 border border-slate-200 shadow-xl text-center space-y-6">
+          <div className="w-16 h-16 rounded-2xl bg-[#00123a] text-[#fed65b] flex items-center justify-center mx-auto shadow-lg">
+            <Gamepad2 className="w-9 h-9" />
+          </div>
+          <div className="space-y-2">
+            <h1 className="font-tajawal text-2xl font-black text-[#00123a]">
+              منصة التنافس التفاعلي (كاهوت الكنيسة)
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed">
+              انضم فوراً كلاعب باستخدام رمز المسابقة (PIN)، أو سجل الدخول كخادم لإدارة وإنشاء المسابقات.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <Link
+              to="/quiz/play"
+              className="px-6 py-3 rounded-2xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg hover:scale-105 transition-all flex items-center justify-center gap-2"
+            >
+              <Users className="w-5 h-5" />
+              <span>دخول لاعب (رمز PIN)</span>
+            </Link>
+            <Link
+              to="/login"
+              className="px-6 py-3 rounded-2xl font-bold text-sm bg-[#00123a] text-[#fed65b] shadow-lg hover:bg-[#002366] transition-all flex items-center justify-center gap-2"
+            >
+              <span>تسجيل دخول الخادم</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <DashboardLayout role={profile?.role === 'admin' ? 'admin' : profile?.role === 'priest' ? 'priest' : 'servant'}>
       <div className="space-y-8 font-cairo">

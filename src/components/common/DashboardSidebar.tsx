@@ -149,8 +149,8 @@ export const DashboardSidebar: React.FC<SidebarProps> = ({
       case 'board':
         return [
           { label: 'لوحة المجلس', path: '/board', icon: 'dashboard' },
-          { label: 'الحسابات المالية', path: '/board/financials', icon: 'payments', permission: PERMISSIONS.VIEW_FINANCIALS },
-          { label: 'خطط التنفيذ', path: '/board/projects', icon: 'layers', permission: PERMISSIONS.MANAGE_PROJECTS },
+          { label: 'الحسابات المالية', path: '/board/accounts', icon: 'payments', permission: PERMISSIONS.VIEW_FINANCIALS },
+          { label: 'خطط التنفيذ', path: '/board/plans', icon: 'layers', permission: PERMISSIONS.MANAGE_PROJECTS },
           { label: 'أجندة الاجتماعات', path: '/board/agenda', icon: 'event', permission: PERMISSIONS.MANAGE_MEETINGS },
         ];
 
@@ -222,7 +222,7 @@ export const DashboardSidebar: React.FC<SidebarProps> = ({
         {/* Navigation Links with custom golden scrollbar */}
         <nav className="flex-1 overflow-y-auto space-y-1.5 py-4 dashboard-sidebar-scroll">
           {links.map((link) => {
-            const isActive = location.pathname === link.path || (link.path !== '/admin' && link.path !== '/priest' && link.path !== '/servant' && link.path !== '/service-leader' && link.path !== '/membership' && location.pathname.startsWith(link.path));
+            const isActive = location.pathname === link.path || (link.path !== '/admin' && link.path !== '/priest' && link.path !== '/servant' && link.path !== '/service-leader' && link.path !== '/membership' && link.path !== '/board' && location.pathname.startsWith(link.path));
             return (
               <Link
                 key={link.path + link.label}

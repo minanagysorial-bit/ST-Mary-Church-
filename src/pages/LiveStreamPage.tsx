@@ -40,7 +40,8 @@ export const LiveStreamPage: React.FC = () => {
         const checkRes = await fetch(`/api/check-live?channelId=${OFFICIAL_CHURCH_CHANNEL_ID}&_t=${Date.now()}`, {
           headers: { 'Cache-Control': 'no-cache' }
         });
-        if (checkRes.ok) {
+        const contentType = checkRes.headers.get('content-type') || '';
+        if (checkRes.ok && contentType.includes('application/json')) {
           const liveData = await checkRes.json();
           if (liveData.isLive && liveData.videoId) {
             setAutoStreamData({
@@ -111,7 +112,7 @@ export const LiveStreamPage: React.FC = () => {
         
         {/* Page Header */}
         <div className="text-center space-y-3">
-          <div className="inline-flex p-3 bg-red-50 text-red-650 rounded-full border border-red-200/50 shadow-md animate-pulse">
+          <div className="inline-flex p-3 bg-red-50 text-red-600 rounded-full border border-red-200/50 shadow-md animate-pulse">
             <Radio className="w-8 h-8 text-red-600" />
           </div>
           <h1 className="font-tajawal text-3xl sm:text-4xl font-extrabold text-[#00174a]">

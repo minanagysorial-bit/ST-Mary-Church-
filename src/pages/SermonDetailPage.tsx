@@ -96,7 +96,7 @@ export const SermonDetailPage: React.FC = () => {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-fade-in font-cairo text-right" dir="rtl">
       <Helmet>
-        <title>{`${sermon.title} - ${detectedSpeaker}`} | كنيسة العذراء مريم بمحرم بك</title>
+        <title>{`${sermon.title} - ${detectedSpeaker} | كنيسة العذراء مريم بمحرم بك`}</title>
         <meta name="description" content={sermon.description || sermon.title} />
       </Helmet>
       

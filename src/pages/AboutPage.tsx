@@ -178,7 +178,7 @@ export const AboutPage: React.FC = () => {
                   }`}>
                     {card.title}
                   </h3>
-                  <p className="text-xs sm:text-sm leading-relaxed text-slate-650 font-semibold">
+                  <p className="text-xs sm:text-sm leading-relaxed text-slate-600 font-semibold">
                     {card.description}
                   </p>
                 </div>

@@ -60,7 +60,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenPrayerModal }) => {
         if (mode === 'auto') {
           try {
             const checkRes = await fetch(`/api/check-live?channelId=${channelId}`);
-            if (checkRes.ok) {
+            const contentType = checkRes.headers.get('content-type') || '';
+            if (checkRes.ok && contentType.includes('application/json')) {
               const liveData = await checkRes.json();
               const isLive = Boolean(liveData.isLive);
               setIsLiveActive(isLive);

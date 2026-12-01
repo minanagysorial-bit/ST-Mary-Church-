@@ -9,6 +9,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useLocation } from 'react-router-dom';
 import { 
   ALL_CHURCH_SERVICE_CATEGORIES, 
+  getAllChurchServices,
   getLeaderAssignedServices 
 } from '../../lib/servicesAssignmentHelper';
 
@@ -83,8 +84,9 @@ export const ServiceFamiliesManagementPage: React.FC = () => {
       setSiteSettings(settings);
 
       const isGlobalAdmin = profile?.role === 'super_admin' || profile?.role === 'admin';
+      const allKnownServices = getAllChurchServices(settings);
       const myAssigned = isGlobalAdmin
-        ? ALL_CHURCH_SERVICE_CATEGORIES.map(c => c.category)
+        ? allKnownServices.map(c => c.category)
         : (profile?.id ? getLeaderAssignedServices(profile.id, settings) : []);
 
       const scopedFamilies = fetchedFamilies.filter(f => {
@@ -135,14 +137,17 @@ export const ServiceFamiliesManagementPage: React.FC = () => {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [profile]);
 
   const isGlobalAdmin = profile?.role === 'super_admin' || profile?.role === 'admin';
+  const allDynamicCategories = getAllChurchServices(siteSettings).map(c => c.category as ChurchServiceCategory);
   const myAssignedCategories: ChurchServiceCategory[] = isGlobalAdmin
-    ? ALL_CHURCH_SERVICE_CATEGORIES.map(c => c.category)
+    ? allDynamicCategories
     : (profile?.id ? getLeaderAssignedServices(profile.id, siteSettings) : []);
 
-  const availableCategories = isGlobalAdmin || myAssignedCategories.length === 0 ? SERVICE_CATEGORIES : myAssignedCategories;
+  const availableCategories = isGlobalAdmin || myAssignedCategories.length === 0
+    ? (allDynamicCategories.length > 0 ? allDynamicCategories : SERVICE_CATEGORIES)
+    : myAssignedCategories;
 
   const allServants = Object.values(profiles).filter(p => p.role === 'servant' || p.role === 'service_leader');
 

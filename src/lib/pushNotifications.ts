@@ -77,7 +77,7 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
 
     return 'granted';
   } catch (error: any) {
-    console.error('requestNotificationPermission error:', error);
+    console.warn('requestNotificationPermission notice:', error);
     // If already granted just try to re-register
     if (Notification.permission === 'granted') return 'granted';
     return 'denied';

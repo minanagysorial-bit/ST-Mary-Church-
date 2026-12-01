@@ -159,26 +159,46 @@ export const HonorBoardPage: React.FC = () => {
 
       (members || []).forEach(m => {
         const fam = famMap.get(m.family_id);
-        const famNotes = (fam?.notes || '').toLowerCase();
-        const famArea = (fam?.area || '').toLowerCase();
-        const stage = (m.sunday_school_stage || '').toLowerCase();
-        const combined = `${famArea} ${famNotes} ${stage}`;
+        const famName = fam?.head_name || fam?.name || '';
+        const famNotes = fam?.notes || '';
+        const famArea = fam?.area || '';
+        const stage = m.sunday_school_stage || '';
+        const normCombined = `${famName} ${famArea} ${famNotes} ${stage}`
+          .replace(/[أإآ]/g, 'ا')
+          .replace(/ى/g, 'ي')
+          .replace(/ة/g, 'ه')
+          .toLowerCase();
 
-        let serviceKey = 'primary_boys';
-        let serviceName = 'ابتدائي بنين';
+        const isFemale =
+          normCombined.includes('بنات') ||
+          normCombined.includes('بنت') ||
+          normCombined.includes('فتيات') ||
+          normCombined.includes('شابات') ||
+          normCombined.includes('انسات') ||
+          normCombined.includes('سيدات');
 
-        if (combined.includes('ابتدائي') && (combined.includes('بنات') || combined.includes('بنت'))) {
-          serviceKey = 'primary_girls';
-          serviceName = 'ابتدائي بنات';
-        } else if (combined.includes('ابتدائي')) {
-          serviceKey = 'primary_boys';
-          serviceName = 'ابتدائي بنين';
-        } else if ((combined.includes('إعدادي') || combined.includes('اعدادي')) && (combined.includes('بنات') || combined.includes('فتيات'))) {
-          serviceKey = 'prep_girls';
-          serviceName = 'بنات إعدادي';
-        } else if (combined.includes('إعدادي') || combined.includes('اعدادي') || combined.includes('فتيان')) {
-          serviceKey = 'prep_boys';
-          serviceName = 'فتيان إعدادي';
+        let serviceKey = 'other';
+        let serviceName = 'أبطال الكنيسة';
+
+        if (normCombined.includes('ابتدائي')) {
+          if (isFemale) {
+            serviceKey = 'primary_girls';
+            serviceName = 'ابتدائي بنات';
+          } else {
+            serviceKey = 'primary_boys';
+            serviceName = 'ابتدائي بنين';
+          }
+        } else if (normCombined.includes('اعدادي') || normCombined.includes('فتيان')) {
+          if (isFemale) {
+            serviceKey = 'prep_girls';
+            serviceName = 'بنات إعدادي';
+          } else {
+            serviceKey = 'prep_boys';
+            serviceName = 'فتيان إعدادي';
+          }
+        } else if (isFemale) {
+          serviceKey = 'other';
+          serviceName = famArea || stage || 'خدمات الفتيات والشابات';
         }
 
         let pts = extractPointsFromNotes(m.notes);

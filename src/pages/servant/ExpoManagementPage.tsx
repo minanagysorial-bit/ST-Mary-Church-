@@ -99,13 +99,12 @@ export const ExpoManagementPage: React.FC = () => {
       if (scope.isUnassigned) {
         setOrders([]);
       } else if (scope.isServant && scope.assignedFamilies.length > 0) {
-        const myStage = scope.serviceCategory || '';
-        const myFamNames = new Set(scope.assignedFamilies.map(f => f.head_name.trim().toLowerCase()));
-        const scopedOrders = oList.filter(o => {
-          if (o.family_name && myFamNames.has(o.family_name.trim().toLowerCase())) return true;
-          if (o.stage && myStage && (o.stage.includes(myStage) || myStage.includes(o.stage))) return true;
-          return false;
-        });
+        const scopedOrders = filterExpoOrdersForServant(
+          oList,
+          scope.assignedFamilyIds,
+          scope.assignedFamilies,
+          true
+        );
         setOrders(scopedOrders);
       } else {
         setOrders(oList);

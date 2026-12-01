@@ -576,7 +576,7 @@ export const LiturgiesSchedulePage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#fcfbf9] py-10 px-4 sm:px-6 lg:px-8 font-cairo text-right" dir="rtl">
       <Helmet>
-        <title>{`مواعيد القداسات والخدمات الأسبوعية`} | كنيسة السيدة العذراء بمحرم بك</title>
+        <title>{`مواعيد القداسات والخدمات الأسبوعية | كنيسة السيدة العذراء بمحرم بك`}</title>
         <meta name="description" content={`جدول مواعيد قداسات واجتماعات خدمات كنيسة السيدة العذراء بمحرم بك بالإسكندرية لشهر ${currentMonthName}.`} />
         <link rel="canonical" href="https://www.tibarthenos.com/schedule" />
       </Helmet>

@@ -77,7 +77,7 @@ export const BoardDashboardPage: React.FC = () => {
             <p className="font-tajawal text-3xl font-extrabold text-[#002366]">
               {loading ? '...' : `${expensesSum.toLocaleString('ar-EG')} ج.م`}
             </p>
-            <p className="text-[11px] text-slate-550 font-bold">بند مصروفات التشغيل والخدمات</p>
+            <p className="text-[11px] text-slate-500 font-bold">بند مصروفات التشغيل والخدمات</p>
           </div>
 
           <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)] hover:shadow-md transition-all duration-200 space-y-3">
@@ -109,7 +109,7 @@ export const BoardDashboardPage: React.FC = () => {
                 <div key={m.id} className="p-4 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between hover:bg-slate-100/50 transition-colors">
                   <div>
                     <p className="font-bold text-[#002366] text-sm">{m.title}</p>
-                    <p className="text-slate-550 mt-1">تاريخ الاجتماع: {m.date} — مكان الاجتماع: {m.location}</p>
+                    <p className="text-slate-500 mt-1">تاريخ الاجتماع: {m.date} — مكان الاجتماع: {m.location}</p>
                   </div>
                   <span className={`font-bold px-3.5 py-1.5 rounded-full text-[10px] ${
                     m.status === 'مكتمل'

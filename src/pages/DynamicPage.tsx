@@ -66,7 +66,7 @@ export const DynamicPage: React.FC = () => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#fbf9f8] font-cairo">
-        <div className="text-center space-y-3 font-bold text-slate-450">
+        <div className="text-center space-y-3 font-bold text-slate-400">
           <RefreshCw className="w-8 h-8 text-[#002366] animate-spin mx-auto" />
           <p>جاري تحميل الصفحة...</p>
         </div>
@@ -152,7 +152,7 @@ export const DynamicPage: React.FC = () => {
                 {sec.subtitle && (
                   <p className="text-xs text-[#d4af37] font-bold">{sec.subtitle}</p>
                 )}
-                <p className="text-xs sm:text-sm text-slate-650 leading-relaxed pt-2 whitespace-pre-line">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed pt-2 whitespace-pre-line">
                   {sec.content}
                 </p>
               </div>

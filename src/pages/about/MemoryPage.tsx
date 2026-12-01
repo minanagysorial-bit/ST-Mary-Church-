@@ -151,10 +151,12 @@ export const MemoryPage: React.FC = () => {
       <section className="relative py-12 bg-[#00113a] text-white overflow-hidden border-b-4 border-[#d4af37]">
         <div className="absolute inset-0 bg-gradient-to-t from-[#00113a] to-[#00113a]/80 z-10" />
         <div className="relative z-20 max-w-5xl mx-auto px-4 text-center space-y-3">
-          <Link to="/about" className="inline-flex items-center gap-1 text-[#fed65b] text-xs font-bold hover:underline mb-2">
-            <ChevronRight className="w-4 h-4" />
-            <span>الرجوع إلى "عن الكنيسة"</span>
-          </Link>
+          <div className="mb-2">
+            <Link to="/about" className="inline-flex items-center gap-1 text-[#fed65b] text-xs font-bold hover:underline">
+              <ChevronRight className="w-4 h-4" />
+              <span>الرجوع إلى "عن الكنيسة"</span>
+            </Link>
+          </div>
           <div className="inline-flex items-center gap-2 bg-[#d4af37]/20 border border-[#d4af37]/40 px-3.5 py-1 rounded-full text-[#fed65b] text-xs font-bold mx-auto">
             <Sparkles className="w-3.5 h-3.5" />
             <span>الأرشيف المصور للمناسبات التاريخية</span>

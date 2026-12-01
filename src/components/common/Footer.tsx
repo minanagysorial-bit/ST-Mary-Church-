@@ -78,7 +78,7 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/membership" className="text-slate-300 hover:text-[#fed65b] transition-colors flex items-center justify-start gap-2">
+                <Link to="/membership/register" className="text-slate-300 hover:text-[#fed65b] transition-colors flex items-center justify-start gap-2">
                   <span>• بوابة تسجيل بيانات الأعضاء</span>
                 </Link>
               </li>

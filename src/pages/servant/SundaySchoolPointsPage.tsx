@@ -341,8 +341,8 @@ export const SundaySchoolPointsPage: React.FC = () => {
     return ptsB - ptsA;
   });
 
-  // Calculate stats
-  const totalPointsAwarded = Object.values(pointsMap).reduce((a, b) => a + b, 0);
+  // Calculate stats strictly for the scoped students in this servant's assigned families
+  const totalPointsAwarded = students.reduce((sum, s) => sum + (pointsMap[s.id] ?? 0), 0);
   const activeStudentsCount = students.length;
   const topStudent = sortedStudents[0];
 

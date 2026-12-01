@@ -174,7 +174,10 @@ export const parseLiturgyNotes = (notes: string | null | undefined): ParsedLitur
   const priestMatch = notes.match(/(?:الكهنة المصلون|الكاهن المصلي|الكهنة|الكاهن)[:\s]+([^|]+)/);
   
   if (priestMatch) {
-    const rawNames = priestMatch[1].split(/[•،,]/).map(s => s.trim()).filter(Boolean);
+    const rawNames = priestMatch[1]
+      .split(/[•،,]/)
+      .map(s => s.trim())
+      .filter(s => s && s !== 'آباء الكنيسة' && s !== 'غير محدد');
     for (const name of rawNames) {
       if (name && !priests.includes(name)) {
         priests.push(name);

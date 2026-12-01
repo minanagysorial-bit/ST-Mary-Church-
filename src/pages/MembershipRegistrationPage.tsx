@@ -20,7 +20,8 @@ import {
   CheckCircle2,
   Eye,
   Loader2,
-  Sparkles
+  Sparkles,
+  Church
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -377,9 +378,7 @@ ${filteredFamily.length > 0
         {/* Header Block */}
         <div className="p-8 border-b border-slate-100 bg-[#002366] text-center relative text-white">
           <div className="w-16 h-16 bg-white text-[#002366] rounded-full mx-auto flex items-center justify-center mb-4 shadow-lg">
-            <span className="material-symbols-outlined text-3xl font-bold" style={{ fontVariationSettings: "'FILL' 1" }}>
-              church
-            </span>
+            <Church className="w-8 h-8" />
           </div>
           <h1 className="font-tajawal text-2xl sm:text-3xl font-extrabold text-[#fed65b]">بوابة تسجيل العضوية الكنسية</h1>
           <p className="text-slate-200 text-xs sm:text-sm mt-2 leading-relaxed font-semibold">
